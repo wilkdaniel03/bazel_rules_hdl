@@ -392,6 +392,93 @@ verilator_cc_library = rule(
     fragments = ["cpp"],
 )
 
+def _verilator_cc_gen(ctx):
+    verilator_toolchain = ctx.toolchains["@rules_hdl//verilator:toolchain_type"]
+
+    # Do verilation
+    verilator_output_cpp, verilator_output_hpp, runfiles = _verilator_cc(
+        ctx,
+        opts = ["--main"],
+    )
+
+    # Do actual compile
+    # defines = ["VM_TRACE"] if ctx.attr.trace else []
+    #
+    # if ctx.attr.coverage != "none":
+    #     defines.append("VM_COVERAGE")
+    #
+    # result = cc_compile_and_link_binary(
+    #     ctx,
+    #     srcs = [verilator_output_cpp],
+    #     hdrs = [verilator_output_hpp],
+    #     defines = defines,
+    #     runfiles = runfiles,
+    #     includes = [verilator_output_hpp.path],
+    #     deps = verilator_toolchain.deps,
+    # )
+
+    # return result + [VerilatedBinaryInfo(coverage = ctx.attr.coverage, trace = ctx.attr.trace)]
+
+    return DefaultInfo(files = depset(verilator_output_cpp + verilator_output_hpp))
+
+verilator_cc_gen = rule(
+    implementation = _verilator_cc_gen,
+    attrs = {
+        "copts": attr.string_list(
+            doc = "List of additional compilation flags",
+            default = _VERILATOR_DEFAULT_COPTS,
+        ),
+        "coverage": attr.string(
+            doc = "Enable coverage collection",
+            default = "none",
+            values = ["none", "all", "line", "toggle"],
+        ),
+        "module": attr.label(
+            doc = "The top level module target to verilate.",
+            providers = [VerilogInfo],
+            mandatory = True,
+        ),
+        # "module_top": attr.string(
+        #     doc = "The name of the verilog module to verilate.",
+        #     mandatory = True,
+        # ),
+        "trace": attr.bool(
+            doc = "Enable tracing for Verilator",
+            default = False,
+        ),
+        "vopts": attr.string_list(
+            doc = "Additional command line options to pass to Verilator",
+            default = ["-Wall"],
+        ),
+        "_cc_toolchain": attr.label(
+            doc = "CC compiler.",
+            default = Label("@bazel_tools//tools/cpp:current_cc_toolchain"),
+        ),
+        "_copy_tree": attr.label(
+            doc = "A tool for copying a tree of files",
+            cfg = "exec",
+            executable = True,
+            default = Label("//common:copy_tree"),
+        ),
+        "_process_wrapper": attr.label(
+            doc = "The Verilator process wrapper binary.",
+            executable = True,
+            cfg = "exec",
+            default = Label("//verilator/private:verilator_process_wrapper"),
+        ),
+    },
+    provides = [
+        DefaultInfo,
+        VerilatedBinaryInfo,
+    ],
+    executable = True,
+    toolchains = [
+        "@bazel_tools//tools/cpp:toolchain_type",
+        "@rules_hdl//verilator:toolchain_type",
+    ],
+    fragments = ["cpp"],
+)
+
 def _verilator_cc_binary(ctx):
     verilator_toolchain = ctx.toolchains["@rules_hdl//verilator:toolchain_type"]
 

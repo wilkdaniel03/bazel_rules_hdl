@@ -52,8 +52,18 @@ def _tools_extension_impl(module_ctx):
         build_file = "//dependency_support/net_lz4:net_lz4.BUILD.bazel",
     )
 
+    # ccache
+    maybe(
+        http_archive,
+        name = "ccache",
+        urls = ["https://github.com/ccache/ccache/archive/e85c3432d7f3bed7a8da6646ca11bd7e3853c5ba.tar.gz"],
+        strip_prefix = "e85c3432d7f3bed7a8da6646ca11bd7e3853c5ba.tar.gz",
+        sha256 = "370e416616551e7ee205d16febe5ea2c4041a0c90ae5229b59eb646b9123185b",
+        build_file = "//dependency_support/ccache:ccache.BUILD.bazel",
+    )
+
     return module_ctx.extension_metadata(
-        root_module_direct_deps = ["at_clifford_yosys", "com_icarus_iverilog", "verilator", "net_lz4"],
+        root_module_direct_deps = ["at_clifford_yosys", "com_icarus_iverilog", "verilator", "net_lz4", "ccache"],
         root_module_direct_dev_deps = [],
     )
 

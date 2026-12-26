@@ -115,6 +115,9 @@ int main(int argc, char* argv[]) {
     for (const std::string& part : command) {
         cmd += part + " ";
     }
+
+    std::cout << "Command: " << cmd << std::endl;
+
     int result = std::system(cmd.c_str());
     if (result != 0) {
         return result;

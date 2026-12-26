@@ -105,6 +105,7 @@ use_repo(tools, "at_clifford_yosys")
 use_repo(tools, "com_icarus_iverilog")
 use_repo(tools, "verilator")
 use_repo(tools, "net_lz4")
+use_repo(tools, "ccache")
 
 # Register toolchains
 register_toolchains(
